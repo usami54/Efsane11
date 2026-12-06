@@ -56,9 +56,24 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 .gbtn{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:10px 20px;border-radius:10px;border:2px solid var(--line);background:#fff;color:#1d1416;font-weight:600}
 .err{color:var(--red);font-size:14px;margin-top:12px}
 
-.tabs{display:flex;gap:6px;padding-block:14px;flex-wrap:wrap}
-.tab{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600;font-size:15px}
-.tab[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
+.tabbar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs{display:flex;gap:4px;padding-block:8px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;border:0;background:none;border-radius:10px;padding:8px 14px;min-height:44px;font-weight:600;font-size:15px;color:var(--mute);white-space:nowrap;position:relative}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{background:var(--red);color:#fff}
+.tab .lock{font-size:11px;opacity:.75;margin-left:4px}
+.tab.adm{color:var(--red)}.tab.adm[aria-selected=true]{background:var(--yel);color:#3a1a00}
+.vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px;margin-bottom:16px}
+.vbtn{display:flex;align-items:center;gap:10px;text-align:left;min-height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.vbtn[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}
+.av{width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.vbtn small{display:block;color:var(--mute);font-size:12px}
+.adm-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.adm-row:first-child{border-top:0}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.btn.danger{border-color:#b00020;color:#b00020}
+.btn.danger.pri{background:#b00020;color:#fff}
 .note{font-size:14px;color:var(--mute);margin:0 0 10px}
 
 .pitch{position:relative;aspect-ratio:3/4;max-height:80vh;margin:0 auto 18px;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(180deg,var(--grass) 0 10%,var(--grass2) 10% 20%);box-shadow:0 10px 30px rgba(0,0,0,.18)}
@@ -127,7 +142,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 .pf{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;background:var(--card)}
 .pf .grow{font-size:14px;color:var(--mute)}
 .legend{font-size:12.5px;color:var(--mute);margin:0 0 6px}
-@media(max-width:600px){.mini{min-width:30px;min-height:32px}.nmc .tag{display:table;margin-top:2px}.cols{grid-template-columns:minmax(0,1fr) minmax(0,.95fr)}.col{padding:8px}.cand{font-size:14px;padding:8px 6px}.cand .why{display:none}.ri{font-size:13px}.ph h2{font-size:22px}.who span{display:none}}
+@media(max-width:600px){.tab{padding:8px 9px;font-size:14px}.mini{min-width:30px;min-height:32px}.nmc .tag{display:table;margin-top:2px}.cols{grid-template-columns:minmax(0,1fr) minmax(0,.95fr)}.col{padding:8px}.cand{font-size:14px;padding:8px 6px}.cand .why{display:none}.ri{font-size:13px}.ph h2{font-size:22px}.who span{display:none}}
 .modal{position:fixed;inset:0;background:rgba(10,4,6,.6);display:grid;place-items:center;z-index:30;padding:16px}
 .mbox{background:var(--card);border-radius:14px;max-width:440px;width:100%;padding:22px;border-top:8px solid var(--red);text-align:center}
 .mbox .logo{width:64px;height:80px;margin-bottom:4px}
@@ -157,11 +172,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 </section>
 
 <div id="app" hidden>
-<nav class="wrap tabs" role="tablist">
+<div class="tabbar"><nav class="wrap tabs" role="tablist">
   <button class="tab" role="tab" data-v="kadro" aria-selected="true">Kadrom</button>
-  <button class="tab" role="tab" data-v="detay">Detaylı sonuçlar</button>
-  <button class="tab" role="tab" data-v="enIyi">Tüm zamanların en iyi 11'i</button>
-</nav>
+  <button class="tab" role="tab" data-v="detay">Detaylar</button>
+  <button class="tab" role="tab" data-v="kadrolar">Kadrolar</button>
+  <button class="tab" role="tab" data-v="enIyi">En iyi 11</button>
+  <button class="tab adm" role="tab" data-v="yonetim" id="tabAdm" hidden>Yönetim</button>
+</nav></div>
 <main class="wrap">
 <section id="v-kadro">
   <div id="kBanner"></div>
@@ -175,6 +192,24 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 <section id="v-detay" hidden>
   <p class="note">Senin sıralaman, 1'den 10'a kadar. İlk 11 ve yedekler işaretli; 3–10. sıralar da burada.</p>
   <div class="grid" id="detayGrid"></div>
+</section>
+<section id="v-kadrolar" hidden>
+  <div id="kdHead"></div>
+  <div class="vlist" id="kdList"></div>
+  <div id="kdView" hidden>
+    <h2 id="kdName" style="margin:0 0 10px;font-size:28px"></h2>
+    <div class="pitch">
+      <svg class="lines" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"><rect x="10" y="10" width="280" height="380"/><line x1="10" y1="200" x2="290" y2="200"/><circle cx="150" cy="200" r="38"/><rect x="70" y="10" width="160" height="60"/><rect x="110" y="10" width="80" height="22"/><rect x="70" y="330" width="160" height="60"/><rect x="110" y="368" width="80" height="22"/></g></svg>
+      <div class="mark"></div>
+      <div id="kdSlots"></div>
+    </div>
+    <div class="grid" id="kdGrid"></div>
+  </div>
+</section>
+<section id="v-yonetim" hidden>
+  <div id="admHead"></div>
+  <div class="pcard" style="margin-bottom:16px"><h3>Gönderilen kadrolar</h3><div id="admList"></div></div>
+  <div class="actions" style="justify-content:flex-start"><button class="btn danger pri" id="admAll">Tüm kadroları sıfırla</button></div>
 </section>
 <section id="v-enIyi" hidden>
   <div id="eiHead"></div>
@@ -204,6 +239,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
       </div>
     </div>
     <div class="pf"><span class="grow" id="pfInfo"></span><button class="btn pri" id="shDone">Tamam</button></div>
+  </div>
+</div>
+
+<div class="modal" id="ask" hidden role="dialog" aria-modal="true" aria-labelledby="askT">
+  <div class="mbox">
+    <span class="logo"></span>
+    <h2 id="askT"></h2>
+    <p id="askP"></p>
+    <div class="actions" style="margin:0"><button class="btn danger pri" id="askYes">Sıfırla</button><button class="btn" id="askNo">Vazgeç</button></div>
   </div>
 </div>
 
@@ -248,7 +292,7 @@ const short=n=>{const w=String(n).trim().split(/\s+/);if(w.length<2||/^\w\.$/.te
 const blank=()=>({picks:Object.fromEntries(POS.map(p=>[p.k,[]])),confirmed:false});
 const normPicks=pk=>Object.fromEntries(POS.map(p=>[p.k,((pk||{})[p.k]||[]).map(Number).filter(i=>P[i])]));
 
-let st=blank(), me=null, isAdmin=false, votes={}, sonuc=null, dbState='yükleniyor', fb=null;
+let st=blank(), me=null, isAdmin=false, votes={}, votesLoaded=false, resets={}, sonuc=null, dbState='yükleniyor', fb=null;
 const key=()=>'gsEfsane11_'+(me?me.uid:'x');
 const save=()=>{try{localStorage.setItem(key(),JSON.stringify(st))}catch(e){}};
 const load=()=>{try{const s=JSON.parse(localStorage.getItem(key())||'null');st=s&&s.picks?{...s,picks:normPicks(s.picks)}:blank();}catch(e){st=blank();}};
@@ -273,7 +317,7 @@ function renderSlots(){
   $('slots').innerHTML=SLOTS.map(s=>{const a=st.picks[s.k];return slotHtml(s,P[a[s.xi]],P[a[s.ye]],st.confirmed,a.length,done(s.k),true);}).join('');
   const n=POS.reduce((t,p)=>t+(done(p.k)?(p.two?2:1):0),0);
   $('prog').textContent=st.confirmed?'Kadro onaylandı':`${n} / 11 mevki`;
-  $('kBanner').innerHTML=st.confirmed?bannerHtml(`Kadron onaylandı ve gönderildi${dbState==='hazır'?'':' (bağlantı bekleniyor)'}. Overall değerleri artık görünüyor; tüm sıralaman <b>Detaylı sonuçlar</b> sekmesinde.`):'';
+  $('kBanner').innerHTML=st.confirmed?bannerHtml(`Kadron onaylandı ve gönderildi${dbState==='hazır'?'':' (bağlantı bekleniyor)'}. Overall değerleri açıldı. Tüm sıralaman <b>Detaylı sonuçlar</b>'da, diğer kadrolar <b>Kadrolar</b> sekmesinde.`):'';
   $('kActions').innerHTML=(!st.confirmed&&allDone())?'<button class="btn pri" id="openCf">Kadroyu onayla</button>':'';
   const b=$('openCf'); if(b) b.onclick=()=>$('confirm').hidden=false;
 }
@@ -311,10 +355,10 @@ $('q').oninput=renderSheet;
 const closeSheet=()=>{$('sheet').hidden=true;renderSlots();if(!st.confirmed&&allDone())$('confirm').hidden=false;};
 $('shClose').onclick=closeSheet;$('shDone').onclick=closeSheet;
 $('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet();};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('confirm').hidden)$('confirm').hidden=true;else if(!$('sheet').hidden)closeSheet();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('ask').hidden)$('ask').hidden=true;else if(!$('confirm').hidden)$('confirm').hidden=true;else if(!$('sheet').hidden)closeSheet();}});
 $('slots').onclick=e=>{const b=e.target.closest('.slot');if(b)openSheet(b.dataset.k);};
 $('cfNo').onclick=()=>$('confirm').hidden=true;
-const pushVote=()=>fb&&me?fb.database().ref('efsane11/votes/'+me.uid).set({picks:st.picks,at:st.at,name:me.displayName||''}):Promise.reject();
+const pushVote=()=>fb&&me?fb.database().ref('efsane11/votes/'+me.uid).set({picks:st.picks,at:st.at,name:me.displayName||(me.email||'').split('@')[0]}):Promise.reject();
 $('cfYes').onclick=()=>{st.confirmed=true;st.at=Date.now();save();$('confirm').hidden=true;renderAll();pushVote().catch(()=>{});};
 
 function renderDetay(){
@@ -335,11 +379,11 @@ function computeBest(list){
   return {got,tables,n:list.length,at:Date.now()};
 }
 function renderEnIyi(){
-  const n=Object.keys(votes).length;
+  const n=votesLoaded?Object.keys(votes).length:null;
   let head='';
   if(dbState!=='hazır') head=bannerHtml(`Sonuçlara ulaşılamıyor (${esc(dbState)}).`);
-  else if(!sonuc) head=bannerHtml(`<b>${n}</b> kadro gönderildi. Tüm zamanların en iyi 11'i yönetici tarafından açıklanacak.`);
-  else head=bannerHtml(`<b>${sonuc.n}</b> kadronun puan toplamına göre (1. sıra 10 puan … 10. sıra 1 puan). Parantez içindekiler yedek.${n!==sonuc.n?` Şu an ${n} kadro var.`:''}`);
+  else if(!sonuc) head=bannerHtml(`${n!=null?`<b>${n}</b> kadro gönderildi. `:''}Tüm zamanların en iyi 11'i yönetici tarafından açıklanacak.`);
+  else head=bannerHtml(`<b>${sonuc.n}</b> kadronun puan toplamına göre (1. sıra 10 puan … 10. sıra 1 puan). Parantez içindekiler yedek.${n!=null&&n!==sonuc.n?` Şu an ${n} kadro var.`:''}`);
   if(isAdmin&&dbState==='hazır') head+=`<div class="actions"><button class="btn gold" id="mkBest" ${n?'':'disabled'}>${sonuc?'En iyi 11\'i güncelle':'Tüm zamanların en iyi 11\'ini oluştur'}</button></div>`;
   $('eiHead').innerHTML=head;
   const mk=$('mkBest');
@@ -354,13 +398,53 @@ function renderEnIyi(){
   }).join('');
 }
 
+// ---------- Kadrolar: others' lineups, only after your own is confirmed ----------
+let kdSel=null;
+const fmtDate=t=>{try{return new Date(t).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})}catch(e){return ''}};
+const voteList=()=>Object.entries(votes).filter(([,v])=>v&&v.picks).sort((a,b)=>(a[1].at||0)-(b[1].at||0));
+function renderKadrolar(){
+  if(!st.confirmed&&!isAdmin){$('kdHead').innerHTML=bannerHtml('Diğer kadroları görmek için önce kendi kadronu kurup onayla.');$('kdList').innerHTML='';$('kdView').hidden=true;return;}
+  if(!votesLoaded){$('kdHead').innerHTML=bannerHtml('Kadrolar yükleniyor…');$('kdList').innerHTML='';$('kdView').hidden=true;return;}
+  const L=voteList();
+  $('kdHead').innerHTML=bannerHtml(`<b>${L.length}</b> kadro gönderildi. Birine dokunup kadrosunu gör.`);
+  $('kdList').innerHTML=L.map(([id,v])=>{const nm=(v.name||'İsimsiz').trim();return `<button class="vbtn" data-id="${esc(id)}" aria-pressed="${id===kdSel}"><span class="av">${esc(nm[0]||'?').toLocaleUpperCase('tr')}</span><span>${esc(nm)}${me&&id===me.uid?' (sen)':''}<small>${fmtDate(v.at)}</small></span></button>`;}).join('');
+  const v=kdSel&&votes[kdSel];
+  if(!v){$('kdView').hidden=true;return;}
+  const pk=normPicks(v.picks);
+  $('kdView').hidden=false; $('kdName').textContent=(v.name||'İsimsiz')+' kadrosu';
+  $('kdSlots').innerHTML=SLOTS.map(s=>slotHtml(s,P[pk[s.k][s.xi]],P[pk[s.k][s.ye]],true,null,true,false)).join('');
+  $('kdGrid').innerHTML=POS.map(p=>`<div class="pcard"><h3>${p.t} · ${esc(p.full)}</h3><ol>${pk[p.k].map((id,i)=>`<li><span class="rk">${i+1}</span><span class="grow">${esc(P[id].name)} <span class="ovr">${P[id].ovr}</span></span>${roleTag(p.k,i)}</li>`).join('')||'<li class="empty">Seçim yok</li>'}</ol></div>`).join('');
+}
+$('kdList').onclick=e=>{const b=e.target.closest('.vbtn');if(!b)return;kdSel=b.dataset.id;renderKadrolar();$('kdView').scrollIntoView({behavior:'smooth',block:'start'});};
+
+// ---------- Yönetim (admin only) ----------
+let askFn=null;
+const ask=(t,p,fn)=>{$('askT').textContent=t;$('askP').textContent=p;askFn=fn;$('ask').hidden=false;};
+$('askNo').onclick=()=>{$('ask').hidden=true;askFn=null;};
+$('askYes').onclick=()=>{$('ask').hidden=true;const f=askFn;askFn=null;if(f)f();};
+const root=()=>fb.database().ref('efsane11');
+function renderYonetim(){
+  if(!isAdmin)return;
+  const L=voteList();
+  $('admHead').innerHTML=bannerHtml(`<b>${L.length}</b> kadro gönderildi. Sıfırlanan kişi kadrosunu baştan kurabilir.`);
+  $('admList').innerHTML=L.length?L.map(([id,v])=>`<div class="adm-row"><span class="av">${esc(((v.name||'?').trim()[0]||'?').toLocaleUpperCase('tr'))}</span><span class="grow">${esc(v.name||'İsimsiz')}<small style="display:block;color:var(--mute);font-size:12px">${fmtDate(v.at)}</small></span><button class="btn sm danger" data-reset="${esc(id)}">Sıfırla</button></div>`).join(''):'<p class="empty">Henüz kadro yok.</p>';
+  $('admAll').disabled=!L.length;
+}
+$('admList').onclick=e=>{const b=e.target.closest('[data-reset]');if(!b)return;const id=b.dataset.reset,v=votes[id]||{};
+  ask(`${v.name||'Bu kişi'} sıfırlansın mı?`,'Kadrosu silinir ve baştan kurabilir. Bu işlem geri alınamaz.',()=>root().update({['votes/'+id]:null,['resets/'+id]:Date.now()}).catch(()=>alert('Sıfırlanamadı')));};
+$('admAll').onclick=()=>ask('Tüm kadrolar sıfırlansın mı?','Gönderilen bütün kadrolar ve açıklanan en iyi 11 silinir. Herkes baştan kurabilir. Bu işlem geri alınamaz.',
+  ()=>root().update({votes:null,sonuc:null,'resets/_all':Date.now()}).catch(()=>alert('Sıfırlanamadı')));
+
+const VIEWS=['kadro','detay','kadrolar','enIyi','yonetim'];
 function showView(v){
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));
-  ['kadro','detay','enIyi'].forEach(x=>$('v-'+x).hidden=x!==v);
-  if(v==='detay')renderDetay();if(v==='enIyi')renderEnIyi();
+  VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);
+  renderView(v);
 }
+const curView=()=>VIEWS.find(x=>!$('v-'+x).hidden)||'kadro';
+function renderView(v){if(v==='detay')renderDetay();if(v==='enIyi')renderEnIyi();if(v==='kadrolar')renderKadrolar();if(v==='yonetim')renderYonetim();}
 document.querySelector('.tabs').onclick=e=>{const t=e.target.closest('.tab');if(t)showView(t.dataset.v);};
-function renderAll(){renderSlots();renderDetay();if(!$('v-enIyi').hidden)renderEnIyi();}
+function renderAll(){renderSlots();renderView(curView());}
 
 // ---------- Firebase: Google login + shared votes ----------
 const cfg=window.FIREBASE_CONFIG;
@@ -377,26 +461,39 @@ if(!cfg||String(cfg.apiKey).includes('BURAYA')||typeof firebase==='undefined'){
     else if(e.code!=='auth/popup-closed-by-user') $('gateErr').textContent='Giriş yapılamadı: '+e.message;
   });
   $('logout').onclick=()=>auth.signOut();
-  let offs=[];
+  let offs=[], allOn=false;
+  const db=()=>fb.database();
+  function listenAll(){
+    if(allOn)return; allOn=true;
+    const r=db().ref('efsane11/votes');
+    const h=r.on('value',snap=>{votes=snap.val()||{};votesLoaded=true;if(kdSel&&!votes[kdSel])kdSel=null;renderAll();},()=>{votesLoaded=false;renderAll();});
+    offs.push(()=>r.off('value',h));
+  }
+  function wasReset(){const t=Math.max(+resets[me.uid]||0,+resets._all||0);return t>(+st.at||0);}
   auth.onAuthStateChanged(u=>{
-    offs.forEach(f=>f());offs=[];
-    me=u; votes={}; sonuc=null; dbState='yükleniyor';
+    offs.forEach(f=>f());offs=[];allOn=false;
+    me=u; votes={}; votesLoaded=false; sonuc=null; resets={}; kdSel=null; dbState='yükleniyor';
     $('gate').hidden=!!u; $('app').hidden=!u; $('who').hidden=!u;
     if(!u){$('prog').textContent='0 / 11 mevki';return;}
     $('whoName').textContent=u.email||u.displayName||'';
     isAdmin=!!u.email&&u.email.toLowerCase()===String(window.ADMIN_EMAIL).toLowerCase();
-    load(); renderAll();
-    const vref=fb.database().ref('efsane11/votes'), sref=fb.database().ref('efsane11/sonuc');
+    $('tabAdm').hidden=!isAdmin;
+    load(); showView('kadro');
     const t=setTimeout(()=>{if(dbState==='yükleniyor'){dbState='bağlantı yok';renderAll();}},10000);
-    const onV=vref.on('value',snap=>{
-      clearTimeout(t);dbState='hazır';votes=snap.val()||{};
-      const mine=votes[u.uid];
-      if(mine&&!st.confirmed){st={picks:normPicks(mine.picks),confirmed:true,at:mine.at};save();}
-      if(st.confirmed&&!mine)pushVote().catch(()=>{});
+    const rr=db().ref('efsane11/resets'), mr=db().ref('efsane11/votes/'+u.uid), sr=db().ref('efsane11/sonuc');
+    let resetsReady=false, mineVal, mineReady=false;
+    const reconcile=()=>{
+      if(!resetsReady||!mineReady)return;
+      clearTimeout(t); dbState='hazır';
+      if(mineVal){ if(!st.confirmed||st.at!==mineVal.at){st={picks:normPicks(mineVal.picks),confirmed:true,at:mineVal.at};save();} listenAll(); }
+      else if(st.confirmed){ if(wasReset()){st=blank();save();kdSel=null;} else pushVote().catch(()=>{}); }
+      if(isAdmin)listenAll();
       renderAll();
-    },()=>{clearTimeout(t);dbState='okuma izni yok';renderAll();});
-    const onS=sref.on('value',snap=>{sonuc=snap.val();renderAll();},()=>{});
-    offs=[()=>vref.off('value',onV),()=>sref.off('value',onS)];
+    };
+    const h1=rr.on('value',s=>{resets=s.val()||{};resetsReady=true;reconcile();},()=>{resetsReady=true;reconcile();});
+    const h2=mr.on('value',s=>{mineVal=s.val();mineReady=true;reconcile();},()=>{clearTimeout(t);dbState='okuma izni yok';renderAll();});
+    const h3=sr.on('value',s=>{sonuc=s.val();renderAll();},()=>{});
+    offs.push(()=>rr.off('value',h1),()=>mr.off('value',h2),()=>sr.off('value',h3));
   });
 }
 }
