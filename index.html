@@ -79,15 +79,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 .pitch{position:relative;aspect-ratio:3/4;max-height:80vh;margin:0 auto 18px;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(180deg,var(--grass) 0 10%,var(--grass2) 10% 20%);box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .pitch svg.lines{position:absolute;inset:0;width:100%;height:100%}
 .pitch .mark{position:absolute;left:50%;top:50%;width:24%;aspect-ratio:250/311;transform:translate(-50%,-50%);background:var(--logo) center/contain no-repeat;opacity:.22;pointer-events:none}
-.slot{position:absolute;transform:translate(-50%,-50%);width:clamp(80px,22%,150px);border:0;padding:0;background:none;text-align:center}
+.slot{position:absolute;transform:translate(-50%,-50%);width:clamp(74px,23%,150px);border:0;padding:0;background:none;text-align:center}
 .slot .badge{display:inline-block;font-family:"Barlow Condensed";font-weight:700;font-size:15px;background:var(--yel);color:#3a1a00;border-radius:6px;padding:1px 8px;margin-bottom:4px}
 .slot.done .badge{background:#fff;color:var(--red)}
-.slot .card{display:block;background:rgba(255,255,255,.95);color:#1d1416;border-radius:8px;padding:6px 6px 5px;box-shadow:0 3px 10px rgba(0,0,0,.25);border-bottom:4px solid var(--red);min-height:50px}
-.slot.empty .card{background:rgba(255,255,255,.22);color:#fff;border:2px dashed rgba(255,255,255,.7)}
-.slot .nm{font-weight:600;font-size:13px;line-height:1.2;display:block;overflow-wrap:anywhere}
-.slot .yd{font-size:11.5px;color:#6f6266;display:block;line-height:1.25;margin-top:2px}
+.slot .card{display:block;height:44px;background:rgba(255,255,255,.95);color:#1d1416;border-radius:8px;padding:6px 6px 5px;box-shadow:0 3px 10px rgba(0,0,0,.25);border-bottom:4px solid var(--red);min-height:50px}
+.slot.empty .card{height:44px;background:rgba(255,255,255,.22);color:#fff;border:2px dashed rgba(255,255,255,.7)}
+.slot .nm{font-weight:600;font-size:13px;line-height:1.25;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .yd{font-size:11.5px;color:#6f6266;display:block;line-height:1.25;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot.empty .yd{color:#fff}
-.slot .ov{font-family:"Barlow Condensed";font-weight:700;color:var(--red);font-size:16px}
+.slot .ovb{display:inline-block;font-family:"Barlow Condensed";font-weight:700;font-size:15px;background:var(--red);color:#fff;border-radius:6px;padding:1px 7px;margin-left:3px}
 .slot .cnt{font-size:11px;color:#fff;display:block;margin-top:3px;text-shadow:0 1px 2px #000}
 .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
 .btn{min-height:46px;border-radius:10px;padding:10px 20px;font-weight:600;border:2px solid var(--red);background:var(--card);color:var(--red)}
@@ -142,7 +142,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-of
 .pf{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;background:var(--card)}
 .pf .grow{font-size:14px;color:var(--mute)}
 .legend{font-size:12.5px;color:var(--mute);margin:0 0 6px}
-@media(max-width:600px){.tab{padding:8px 9px;font-size:14px}.mini{min-width:30px;min-height:32px}.nmc .tag{display:table;margin-top:2px}.cols{grid-template-columns:minmax(0,1fr) minmax(0,.95fr)}.col{padding:8px}.cand{font-size:14px;padding:8px 6px}.cand .why{display:none}.ri{font-size:13px}.ph h2{font-size:22px}.who span{display:none}}
+@media(max-width:600px){.slot .nm{font-size:12px}.slot .yd{font-size:10.5px}.slot .card{padding:5px 4px 4px;height:40px}.tab{padding:8px 9px;font-size:14px}.mini{min-width:30px;min-height:32px}.nmc .tag{display:table;margin-top:2px}.cols{grid-template-columns:minmax(0,1fr) minmax(0,.95fr)}.col{padding:8px}.cand{font-size:14px;padding:8px 6px}.cand .why{display:none}.ri{font-size:13px}.ph h2{font-size:22px}.who span{display:none}}
 .modal{position:fixed;inset:0;background:rgba(10,4,6,.6);display:grid;place-items:center;z-index:30;padding:16px}
 .mbox{background:var(--card);border-radius:14px;max-width:440px;width:100%;padding:22px;border-top:8px solid var(--red);text-align:center}
 .mbox .logo{width:64px;height:80px;margin-bottom:4px}
@@ -277,10 +277,10 @@ const POS = [
 ];
 // 11 slots on the pitch; both STP slots open the same list (xi = rank index, ye = bench rank index)
 const SLOTS = [
-  {k:'SF',x:50,y:13,xi:0,ye:1},{k:'SLK',x:17,y:22,xi:0,ye:1},{k:'SGK',x:83,y:22,xi:0,ye:1},
-  {k:'OOS',x:50,y:37,xi:0,ye:1},{k:'OS',x:21,y:49,xi:0,ye:1},{k:'DOS',x:79,y:49,xi:0,ye:1},
-  {k:'SLB',x:13,y:68,xi:0,ye:1},{k:'STP',x:36,y:73,xi:0,ye:2},{k:'STP',x:64,y:73,xi:1,ye:3},{k:'SGB',x:87,y:68,xi:0,ye:1},
-  {k:'KL',x:50,y:89,xi:0,ye:1}
+  {k:'SF',x:50,y:11,xi:0,ye:1},{k:'SLK',x:15,y:20,xi:0,ye:1},{k:'SGK',x:85,y:20,xi:0,ye:1},
+  {k:'OOS',x:50,y:33,xi:0,ye:1},{k:'OS',x:22,y:46,xi:0,ye:1},{k:'DOS',x:78,y:46,xi:0,ye:1},
+  {k:'SLB',x:12.5,y:62,xi:0,ye:1},{k:'STP',x:37.5,y:67,xi:0,ye:2},{k:'STP',x:62.5,y:67,xi:1,ye:3},{k:'SGB',x:87.5,y:62,xi:0,ye:1},
+  {k:'KL',x:50,y:87,xi:0,ye:1}
 ];
 const PK=Object.fromEntries(POS.map(p=>[p.k,p]));
 const N=10;
@@ -307,14 +307,15 @@ const bannerHtml=t=>`<div class="banner"><span class="logo"></span><div>${t}</di
 function slotHtml(s,xiP,yeP,showOvr,cnt,isDone,clickable){
   const tag=clickable?'button':'div';
   const cls='slot '+(xiP?'':'empty ')+(isDone?'done':'');
-  const nm=xiP?esc(short(xiP.name))+(showOvr?` <span class="ov">${xiP.ovr}</span>`:''):(clickable?'Seç':'—');
+  const nm=xiP?esc(short(xiP.name)):(clickable?'Seç':'—');
+  const ovb=xiP&&showOvr?`<span class="ovb">${xiP.ovr}</span>`:'';
   const yd=yeP?'('+esc(short(yeP.name))+')':(xiP||!clickable?'':'dokun');
   return `<${tag} class="${cls}" style="left:${s.x}%;top:${s.y}%" ${clickable?`data-k="${s.k}" aria-label="${esc(PK[s.k].full)}"`:''}>
-    <span class="badge">${PK[s.k].t}</span><span class="card"><span class="nm">${nm}</span><span class="yd">${yd}</span></span>
+    <span class="badge">${PK[s.k].t}</span>${ovb}<span class="card" title="${xiP?esc(xiP.name):''}"><span class="nm">${nm}</span><span class="yd">${yd}</span></span>
     ${cnt!=null?`<span class="cnt">${cnt}/${N}</span>`:''}</${tag}>`;
 }
 function renderSlots(){
-  $('slots').innerHTML=SLOTS.map(s=>{const a=st.picks[s.k];return slotHtml(s,P[a[s.xi]],P[a[s.ye]],st.confirmed,a.length,done(s.k),true);}).join('');
+  $('slots').innerHTML=SLOTS.map(s=>{const a=st.picks[s.k];return slotHtml(s,P[a[s.xi]],P[a[s.ye]],st.confirmed,st.confirmed?null:a.length,done(s.k),true);}).join('');
   const n=POS.reduce((t,p)=>t+(done(p.k)?(p.two?2:1):0),0);
   $('prog').textContent=st.confirmed?'Kadro onaylandı':`${n} / 11 mevki`;
   $('kBanner').innerHTML=st.confirmed?bannerHtml(`Kadron onaylandı ve gönderildi${dbState==='hazır'?'':' (bağlantı bekleniyor)'}. Overall değerleri açıldı. Tüm sıralaman <b>Detaylı sonuçlar</b>'da, diğer kadrolar <b>Kadrolar</b> sekmesinde.`):'';
